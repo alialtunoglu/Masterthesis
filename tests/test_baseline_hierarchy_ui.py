@@ -37,7 +37,7 @@ class BaselineHierarchyUITests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(by_label(app.selectbox, "Model rolü").value, "Student")
         self.assertEqual(set(by_label(app.selectbox, "Student model").options), {"deit_small_patch16_224", "deit_tiny_patch16_224"})
-        self.assertIn("configs/baseline/vision_transformers", by_label(app.selectbox, "Config dosyası").value)
+        self.assertIn("configs/baseline/vision_transformers", by_label(app.selectbox, "Ayar şablonu").value)
         self.assertNotIn("Image size", [widget.label for widget in app.number_input])
         self.assertNotIn("Mixed precision (AMP)", [widget.label for widget in app.checkbox])
         self.assertTrue(by_label(app.button, "Eğitimi Başlat").disabled)

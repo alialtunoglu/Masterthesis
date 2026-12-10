@@ -16,6 +16,7 @@ from src.models.model_catalog import get_model_family, get_model_spec
 from src.training.experiment_presets import list_presets
 from src.training.experiment_config import resolve_experiment_config
 from app.gpu_view import render_gpu_selection
+from app.launch_summary import render_experiment_summary, template_label
 
 
 def render_standard_launcher(stage, datasets, models, *, unified=False):
@@ -35,9 +36,12 @@ def render_standard_launcher(stage, datasets, models, *, unified=False):
             configs.append(path.relative_to(root).as_posix())
     if not configs:
         configs = [preset["path"] for preset in list_presets(stage, model_name=model)]
-    selected_config = st.selectbox("Config dosyası", configs or [""],
-                                   format_func=lambda value: value or "Varsayılan ayarlar",
+    selected_config = st.selectbox("Ayar şablonu", configs or [""],
+                                   format_func=template_label,
                                    key=f"{stage}_config_{dataset}_{model}")
+    if selected_config:
+        with st.expander("Şablon dosyası ayrıntıları"):
+            st.code(selected_config, language="text")
     defaults = safe_read_json(selected_config) if selected_config else {}
     defaults = defaults or {}
     # Scope edits to the preset so another model never inherits stale hyperparameters.
@@ -48,6 +52,7 @@ def render_standard_launcher(stage, datasets, models, *, unified=False):
     batch_label = "Physical batch size" if stage == "teacher_vision_transformer" else "Batch size"
     batch = common[1].number_input(batch_label, 1, 512, int(defaults.get("batch_size", 32)), key=f"{scope}_batch")
     lr = common[2].number_input("Learning rate", min_value=0.0, value=float(defaults.get("learning_rate", .0003)), format="%.6f", key=f"{scope}_lr")
+    seed = st.number_input("Eğitim seed", 0, 2147483647, int(defaults.get("seed", 42)), key=f"{scope}_seed")
     actions = st.container()
     vit = get_model_family(model) == "vision_transformer"
     teacher_vit = stage == "teacher_vision_transformer"
@@ -93,7 +98,7 @@ def render_standard_launcher(stage, datasets, models, *, unified=False):
     builder = build_baseline_command if stage == "baseline" else build_teacher_command
 
     runtime_payload = {**defaults, "stage": stage, "dataset_name": dataset, "model_name": model,
-                       "epochs": int(epochs), "batch_size": int(batch), "image_size": int(image_size),
+                       "epochs": int(epochs), "seed": int(seed), "batch_size": int(batch), "image_size": int(image_size),
                        "learning_rate": float(lr), "weight_decay": float(weight_decay), "pretrained": pretrained,
                        "tracking_uri": tracking_uri, "max_train_batches": int(train_limit) or None,
                        "max_val_batches": int(val_limit) or None, "max_test_batches": int(test_limit) or None,
@@ -106,13 +111,15 @@ def render_standard_launcher(stage, datasets, models, *, unified=False):
                        batch_size=int(batch), image_size=int(image_size), learning_rate=float(lr),
                        weight_decay=float(weight_decay), pretrained=pretrained, dry_run=dry,
                        max_train_batches=int(train_limit) or None, max_val_batches=int(val_limit) or None,
-                       max_test_batches=int(test_limit) or None, tracking_uri=tracking_uri, **options)
+                       max_test_batches=int(test_limit) or None, tracking_uri=tracking_uri, **options) + ["--seed", str(seed)]
 
     base_command = command_for(dry_run)
     command = add_recovery_flags(base_command, enabled=recovery_enabled, backup_dir=backup_dir)
     with st.expander("Çalıştırılacak komut"):
         st.code(" ".join(shlex.quote(part) for part in command), language="powershell")
     with actions:
+        render_experiment_summary(dataset, dataset_ref, model, runtime_payload, int(seed), gpu_requested,
+                                  physical_batch=teacher_vit)
         st.caption("Yerel eğitim GPU kullanabilir ve uzun sürebilir. Kuyruğa ekledikten sonra Deneyler ekranına geçilir.")
         confirmed = st.checkbox("Uzun süren eğitimi onaylıyorum", key=f"{scope}_confirm")
         dry_label, train_label = {

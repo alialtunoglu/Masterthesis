@@ -137,7 +137,7 @@ for name in ('shufflenet_v2_x0_5', 'micronet_m0'):
     assert name in widget('selectbox', 'Student model').options
     widget('selectbox', 'Student model').select(name).run(timeout=60)
     assert not app.exception
-    assert widget('selectbox', 'Config dosyası').value.endswith(name + '_plantpathology2021_clean.json')
+    assert widget('selectbox', 'Ayar şablonu').value.endswith(name + '_plantpathology2021_clean.json')
     assert widget('selectbox', 'Scheduler').value == 'cosine'
     assert widget('number_input', 'Early stopping patience').value == 7
     assert widget('button', 'Eğitimi Başlat').disabled

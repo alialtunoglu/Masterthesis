@@ -23,11 +23,9 @@ from app.experiment_removal import (
     find_jobs_for_run,
 )
 from app.experiment_runner import list_jobs, parse_log_progress, read_log_tail
-from app.external_run_import import (
-    ExternalRunImportError,
-    import_external_bundle,
-    scan_import_inbox,
-)
+from app.import_view import render_import
+from app.result_navigation import resolve_result_target
+from app.result_presentation import presentation_frame, run_label
 from app.result_loader import load_csv_if_exists
 from app.ui_utils import get_project_root, show_dataframe_or_warning
 from app.comparison_view import render_comparison
@@ -86,7 +84,12 @@ def _filter_multiselect(
     if column not in df.columns:
         return df
     options = sorted(df[column].dropna().astype(str).unique().tolist())
-    selected = st.multiselect(label, options, default=options, key=key)
+    if key:
+        if key not in st.session_state:
+            st.session_state[key] = options
+        selected = st.multiselect(label, options, key=key)
+    else:
+        selected = st.multiselect(label, options, default=options)
     if not selected:
         return df.iloc[0:0]
     return df[df[column].astype(str).isin(selected)]
@@ -305,7 +308,7 @@ def _render_kd_comparison(selected_row: pd.Series) -> None:
     st.subheader("Teacher / Baseline / KD karşılaştırması")
     for warning in report["warnings"]:
         st.warning(warning)
-    st.dataframe(pd.DataFrame(report["rows"]), hide_index=True, width="stretch")
+    st.dataframe(presentation_frame(pd.DataFrame(report["rows"])), hide_index=True, width="stretch")
 
 
 def _json_list(value: object) -> list:
@@ -326,7 +329,7 @@ def _render_multi_kd_comparison(selected_row: pd.Series) -> None:
     st.subheader("Teacher / Baseline / KD karşılaştırması")
     for warning in report["warnings"]:
         st.warning(warning)
-    st.dataframe(pd.DataFrame(report["rows"]), hide_index=True, width="stretch")
+    st.dataframe(presentation_frame(pd.DataFrame(report["rows"])), hide_index=True, width="stretch")
 
 
 def _comparison_row(
@@ -508,157 +511,188 @@ def _render_interrupted_removal_controls(selected_job: dict[str, object]) -> Non
         st.rerun()
 
 
+def _focused_results(frame: pd.DataFrame, focus: dict | None) -> pd.DataFrame:
+    if not focus:
+        return frame
+    column = "mlflow_run_id" if focus["run_id"] else "run_name"
+    value = focus["run_id"] or focus["row"].get("run_name")
+    if not value or column not in frame:
+        return frame.iloc[:0]
+    matched = frame[frame[column].astype(str) == str(value)]
+    return matched if len(matched) == 1 else frame.iloc[:0]
+
+
+def _clear_result_focus() -> None:
+    st.session_state.pop("results_focus", None)
+
+
 st.set_page_config(page_title="Sonuçlar", layout="wide")
 st.title("Sonuçlar")
 st.caption("Veri seti bazında sonuçları inceleyin; artifactlere, içe aktarmaya ve karşılaştırma raporuna aşağıdaki sekmelerden ulaşın.")
 from app.experiment_ui import compact_results
 
-tabs = st.tabs(["Sonuçlar", "Grafikler", "Artifactler", "İçe Aktar", "Karşılaştırma ve Rapor"])
+# Keep filter choices when their tab is not rendered; button state is ephemeral.
+filter_keys = {"results_source", "results_active_tab", "artifact_source",
+               "comparison_dataset", "comparison_identity", "comparison_student",
+               "comparison_seed", "comparison_kd_type", "comparison_runs", "comparison_baseline",
+               "external_expected_bundles", "external_bundle_selection"}
+for source_path in BASELINE_TABLES.values():
+    source_prefix = source_path.replace("/", "_").replace(".", "_")
+    filter_keys.update(source_prefix + suffix for suffix in ("_dataset_single", "_identity", "_family", "_model", "_sort"))
+for source_name in RUN_SUMMARIES:
+    filter_keys.update(f"artifact_{kind}_{source_name}" for kind in ("dataset", "identity", "model"))
+    filter_keys.add(f"artifact_{source_name}_run")
+for state_key in filter_keys.intersection(st.session_state):
+    st.session_state[state_key] = st.session_state[state_key]
 
-with tabs[0]:
-    source_labels = {
-        "Raw baseline results": "Student baseline",
-        "CNN teacher results": "Teacher baseline — CNN",
-        "Vision Transformer teacher results": "Teacher baseline — ViT",
-        "Knowledge Distillation results": "Single-teacher KD",
-        "Multi-Teacher KD results": "Multi-teacher KD",
-    }
-    ordered_sources = list(source_labels) + [name for name in BASELINE_TABLES if name not in source_labels]
-    selected_table_name = st.selectbox("Sonuç kaynağı", ordered_sources, format_func=lambda name: source_labels.get(name, name))
-    selected_table_path = BASELINE_TABLES[selected_table_name]
-    prefix = selected_table_path.replace("/", "_").replace(".", "_")
-    df = load_csv_if_exists(selected_table_path)
-    if df is not None and selected_table_path in RESULT_STAGES:
-        df = classify_results(df, RESULT_STAGES[selected_table_path])
-    if df is None or df.empty:
-        st.info("Bu deney türü için sonuç yok. Tamamlanan eğitimler veya içe aktarılan sonuçlar burada görünür.")
-    else:
-        filtered = df
-        if "dataset_name" in df.columns:
-            datasets = sorted(df["dataset_name"].dropna().astype(str).unique().tolist())
-            selected_dataset = st.selectbox("Veri seti", datasets, key=f"{prefix}_dataset_single")
-            filtered = df[df["dataset_name"].astype(str) == selected_dataset]
-        filtered = filter_result_identity(filtered, key=f"{prefix}_identity")
-        with st.expander("Model ve sıralama filtreleri"):
-            if "architecture_family" in filtered:
-                family_options = sorted(filtered["architecture_family"].dropna().unique().tolist())
-                family = st.selectbox("Mimari ailesi", ["all", *family_options], key=f"{prefix}_family",
-                                      format_func=lambda value: "Tümü" if value == "all" else FAMILY_LABELS.get(value, value))
-                if family != "all":
-                    filtered = filtered[filtered["architecture_family"] == family]
-            model_column = "student_model_name" if "student_model_name" in filtered else "model_name"
-            filtered = _filter_multiselect(filtered, model_column, "Model", key=f"{prefix}_model")
-            sort_options = [name for name in ("test_macro_f1", "test_accuracy", "best_val_macro_f1", "avg_test_macro_f1") if name in filtered]
-            if sort_options:
-                sort_metric = st.selectbox("Sıralama metriği", sort_options, key=f"{prefix}_sort")
-                filtered = filtered.sort_values(sort_metric, ascending=False)
-        st.caption(f"{len(filtered)} sonuç · Metrikler 0–1 aralığındadır; farklı veri setleri birleştirilmez.")
-        compact = compact_results(filtered)
-        if not compact.empty:
-            st.dataframe(compact, hide_index=True, width="stretch")
-        elif not filtered.empty:
-            st.info("Bu türetilmiş raporun sütunları aşağıdaki ayrıntı tablosunda gösterilir.")
+target_view = st.session_state.pop("results_target_view", None)
+if target_view:
+    job_id = st.session_state.pop("results_target_job_id", "")
+    run_id = st.session_state.pop("results_target_run_id", "")
+    st.session_state.pop("results_focus", None)
+    st.session_state.pop("results_comparison_target", None)
+    try:
+        target = resolve_result_target(get_project_root(), job_id=job_id, run_id=run_id)
+    except (ValueError, OSError) as error:
+        target = None
+        st.warning(str(error))
+    if target:
+        st.session_state["results_focus"] = target
+        selected_source = next(name for name, path in BASELINE_TABLES.items() if path == target["summary_path"])
+        artifact_source = next(name for name, path in RUN_SUMMARIES.items() if path == target["summary_path"])
+        st.session_state["results_source"] = selected_source
+        st.session_state["artifact_source"] = artifact_source
+        prefix = target["summary_path"].replace("/", "_").replace(".", "_")
+        for key in list(st.session_state):
+            if key.startswith((prefix + "_", f"artifact_{artifact_source}")):
+                del st.session_state[key]
+        if target_view == "comparison" and target["run_id"]:
+            st.session_state["results_active_tab"] = "Karşılaştırma ve Rapor"
+            st.session_state["results_comparison_target"] = target["run_id"]
         else:
-            st.info("Bu filtrelerle sonuç bulunamadı.")
-        with st.expander("Tüm sütunlar ve kaynak dosya"):
-            st.caption(selected_table_path)
-            st.dataframe(filtered, hide_index=True, width="stretch")
-        model_column = "student_model_name" if "student_model_name" in filtered else "model_name"
-        if "dataset_name" in filtered and model_column in filtered and "test_macro_f1" in filtered and not filtered.empty:
-            st.subheader("Koşu bazında Test Macro-F1")
-            chart = filtered.reset_index(drop=True).copy()
-            labels = chart[model_column].astype(str)
-            if "teacher_model_name" in chart:
-                labels += " ← " + chart["teacher_model_name"].astype(str)
-            if "teacher_models" in chart:
-                labels += " ← " + chart["teacher_models"].astype(str)
-            if "kd_type" in chart:
-                labels += " · " + chart["kd_type"].astype(str)
-            chart["Koşu"] = labels + " · #" + (chart.index + 1).astype(str)
-            chart["Test Macro-F1"] = pd.to_numeric(chart["test_macro_f1"], errors="coerce")
-            st.bar_chart(chart.set_index("Koşu")["Test Macro-F1"])
-            st.caption("Her sütun ayrı bir koşudur; model veya veri setleri arasında ortalama alınmaz.")
+            st.session_state["results_active_tab"] = "Sonuçlar"
+            if target_view == "comparison":
+                st.info("Bu eski sonuçta yerel run kimliği yok; doğrudan karşılaştırma yerine sonuç kaydı açıldı.")
+    else:
+        st.session_state["results_active_tab"] = "Sonuçlar"
+        st.warning("Seçili deney için tekil bir sonuç kaydı bulunamadı. Sonuç aktarımını ve deney kimliğini kontrol edin.")
 
-with tabs[1]:
-    st.subheader("Student Baseline Grafikleri")
-    st.caption("Önceden üretilmiş rapor görselleridir; Sonuçlar sekmesindeki filtrelerden bağımsızdır.")
-    for figure in STUDENT_FIGURES:
-        path = get_project_root() / figure
-        if path.exists():
-            st.caption(figure)
-            st.image(str(path))
+focus = st.session_state.get("results_focus")
+if focus:
+    st.caption("Seçili deney: " + run_label(focus["row"]))
+    st.button("Tüm deneylere dön", on_click=_clear_result_focus)
+tabs = st.tabs(["Sonuçlar", "Baseline raporları", "Artifactler", "İçe Aktar", "Karşılaştırma ve Rapor"],
+               key="results_active_tab", on_change="rerun")
+
+if tabs[0].open:
+    with tabs[0]:
+        source_labels = {
+            "Raw baseline results": "Student baseline",
+            "CNN teacher results": "Teacher baseline — CNN",
+            "Vision Transformer teacher results": "Teacher baseline — ViT",
+            "Knowledge Distillation results": "Single-teacher KD",
+            "Multi-Teacher KD results": "Multi-teacher KD",
+        }
+        ordered_sources = list(source_labels) + [name for name in BASELINE_TABLES if name not in source_labels]
+        selected_table_name = st.selectbox("Sonuç kaynağı", ordered_sources, format_func=lambda name: source_labels.get(name, name), key="results_source", on_change=_clear_result_focus)
+        selected_table_path = BASELINE_TABLES[selected_table_name]
+        prefix = selected_table_path.replace("/", "_").replace(".", "_")
+        df = load_csv_if_exists(selected_table_path)
+        if focus and selected_table_path == focus["summary_path"] and df is not None:
+            df = _focused_results(df, focus)
+        if df is not None and selected_table_path in RESULT_STAGES:
+            df = classify_results(df, RESULT_STAGES[selected_table_path])
+        if df is None or df.empty:
+            st.info("Bu deney türü için sonuç yok. Tamamlanan eğitimler veya içe aktarılan sonuçlar burada görünür.")
         else:
-            st.warning(f"Eksik grafik: {figure}")
-
-with tabs[2]:
-    run_source = st.selectbox("Deney türü", list(RUN_SUMMARIES), key="artifact_source", format_func=SOURCE_LABELS.get)
-    run_summary_path = RUN_SUMMARIES[run_source]
-    st.caption("Run adı veya job ID ile artifact ve güvenli kaldırma işlemlerine ulaşın.")
-    df = load_csv_if_exists(run_summary_path)
-    jobs = list_jobs()
-    if df is None or df.empty:
-        st.info("Gösterilecek run artifact tablosu yok.")
-    else:
-        filtered = df
-        if "dataset_name" in df:
-            dataset_options = sorted(df["dataset_name"].dropna().astype(str).unique().tolist())
-            artifact_dataset = st.selectbox("Veri seti", dataset_options, key=f"artifact_dataset_{run_source}")
-            filtered = df[df["dataset_name"].astype(str) == artifact_dataset]
-        filtered = filter_result_identity(filtered, key=f"artifact_identity_{run_source}")
-        model_column = (
-            "student_model_name"
-            if run_source in {"Knowledge Distillation", "Multi-Teacher KD"}
-            else "model_name"
-        )
-        filtered = _filter_multiselect(
-            filtered, model_column, "Model", key=f"artifact_model_{run_source}"
-        )
-        _show_run_artifacts(filtered, jobs, widget_prefix=f"artifact_{run_source}")
-    _render_interrupted_jobs(
-        jobs,
-        run_source,
-        widget_prefix=f"artifact_{run_source}",
-    )
-
-with tabs[3]:
-    st.subheader("Harici Run İçe Aktarma")
-    st.caption(
-        "Laboratuvar veya Colab/Kaggle sonuç klasörünü `runs/import_inbox/<klasör_adı>/` altına koyun. "
-        "ZIP zorunlu, checkpoint isteğe bağlıdır."
-    )
-    bundles = scan_import_inbox(get_project_root())
-    if not bundles:
-        st.info("İçe aktarılmayı bekleyen bundle yok.")
-    else:
-        selected_bundle = st.selectbox(
-            "Bundle seç",
-            bundles,
-            format_func=lambda path: path.name,
-            key="external_bundle_selection",
-        )
-        contents = [path.name for path in selected_bundle.iterdir() if path.is_file()]
-        st.write({"bundle_id": selected_bundle.name, "files": contents})
-        confirmed = st.checkbox(
-            "Bundle doğrulandıktan sonra sonuçlara ve MLflow'a aktarılsın.",
-            key=f"external_bundle_confirm_{selected_bundle.name}",
-        )
-        if st.button(
-            "Bundle'ı İçe Aktar",
-            type="primary",
-            disabled=not confirmed,
-            key=f"external_bundle_import_{selected_bundle.name}",
-        ):
-            try:
-                with st.spinner("Hash, split ve class mapping doğrulanıyor..."):
-                    receipt = import_external_bundle(get_project_root(), selected_bundle)
-            except ExternalRunImportError as exc:
-                st.error(str(exc))
+            filtered = df
+            if "dataset_name" in df.columns:
+                datasets = sorted(df["dataset_name"].dropna().astype(str).unique().tolist())
+                selected_dataset = st.selectbox("Veri seti", datasets, key=f"{prefix}_dataset_single")
+                filtered = df[df["dataset_name"].astype(str) == selected_dataset]
+            filtered = filter_result_identity(filtered, key=f"{prefix}_identity")
+            with st.expander("Model ve sıralama filtreleri"):
+                if "architecture_family" in filtered:
+                    family_options = sorted(filtered["architecture_family"].dropna().unique().tolist())
+                    family = st.selectbox("Mimari ailesi", ["all", *family_options], key=f"{prefix}_family",
+                                          format_func=lambda value: "Tümü" if value == "all" else FAMILY_LABELS.get(value, value))
+                    if family != "all":
+                        filtered = filtered[filtered["architecture_family"] == family]
+                model_column = "student_model_name" if "student_model_name" in filtered else "model_name"
+                filtered = _filter_multiselect(filtered, model_column, "Model", key=f"{prefix}_model")
+                sort_options = [name for name in ("test_macro_f1", "test_accuracy", "best_val_macro_f1", "avg_test_macro_f1") if name in filtered]
+                if sort_options:
+                    sort_metric = st.selectbox("Sıralama metriği", sort_options, key=f"{prefix}_sort")
+                    filtered = filtered.sort_values(sort_metric, ascending=False)
+            st.caption(f"{len(filtered)} sonuç · Sınıflandırma metrikleri yüzde (%) olarak gösterilir; farklı veri setleri birleştirilmez.")
+            compact = compact_results(filtered)
+            if not compact.empty:
+                st.dataframe(presentation_frame(compact), hide_index=True, width="stretch")
+            elif not filtered.empty:
+                st.info("Bu türetilmiş raporun sütunları aşağıdaki ayrıntı tablosunda gösterilir.")
             else:
-                st.success(
-                    f"İçe aktarıldı: {receipt['bundle_id']} | MLflow run: "
-                    f"{receipt['mlflow_run_id']}"
-                )
-                st.cache_data.clear()
+                st.info("Bu filtrelerle sonuç bulunamadı.")
+            with st.expander("Ham kayıtlar ve kaynak dosya (metrikler 0–1)"):
+                st.caption(selected_table_path)
+                st.dataframe(filtered, hide_index=True, width="stretch")
+            model_column = "student_model_name" if "student_model_name" in filtered else "model_name"
+            if "dataset_name" in filtered and model_column in filtered and "test_macro_f1" in filtered and not filtered.empty:
+                st.subheader("Koşu bazında Test Macro-F1")
+                chart = filtered.reset_index(drop=True).copy()
+                chart["Koşu"] = chart.apply(lambda row: run_label(row.to_dict()), axis=1)
+                chart["Test Macro-F1 (%)"] = 100 * pd.to_numeric(chart["test_macro_f1"], errors="coerce")
+                st.bar_chart(chart.set_index("Koşu")["Test Macro-F1 (%)"])
+                st.caption("Her sütun ayrı bir koşudur; model veya veri setleri arasında ortalama alınmaz.")
 
-with tabs[4]:
-    render_comparison(get_project_root())
+if tabs[1].open:
+    with tabs[1]:
+        st.subheader("Student Baseline Grafikleri")
+        st.caption("Önceden üretilmiş rapor görselleridir; Sonuçlar sekmesindeki filtrelerden bağımsızdır.")
+        for figure in STUDENT_FIGURES:
+            path = get_project_root() / figure
+            if path.exists():
+                st.caption(figure)
+                st.image(str(path))
+            else:
+                st.warning(f"Eksik grafik: {figure}")
+
+if tabs[2].open:
+    with tabs[2]:
+        run_source = st.selectbox("Deney türü", list(RUN_SUMMARIES), key="artifact_source", format_func=SOURCE_LABELS.get, on_change=_clear_result_focus)
+        run_summary_path = RUN_SUMMARIES[run_source]
+        st.caption("Run adı veya job ID ile artifact ve güvenli kaldırma işlemlerine ulaşın.")
+        df = load_csv_if_exists(run_summary_path)
+        if focus and run_summary_path == focus["summary_path"] and df is not None:
+            df = _focused_results(df, focus)
+        jobs = list_jobs()
+        if df is None or df.empty:
+            st.info("Gösterilecek run artifact tablosu yok.")
+        else:
+            filtered = df
+            if "dataset_name" in df:
+                dataset_options = sorted(df["dataset_name"].dropna().astype(str).unique().tolist())
+                artifact_dataset = st.selectbox("Veri seti", dataset_options, key=f"artifact_dataset_{run_source}")
+                filtered = df[df["dataset_name"].astype(str) == artifact_dataset]
+            filtered = filter_result_identity(filtered, key=f"artifact_identity_{run_source}")
+            model_column = (
+                "student_model_name"
+                if run_source in {"Knowledge Distillation", "Multi-Teacher KD"}
+                else "model_name"
+            )
+            filtered = _filter_multiselect(
+                filtered, model_column, "Model", key=f"artifact_model_{run_source}"
+            )
+            _show_run_artifacts(filtered, jobs, widget_prefix=f"artifact_{run_source}")
+        _render_interrupted_jobs(
+            jobs,
+            run_source,
+            widget_prefix=f"artifact_{run_source}",
+        )
+
+if tabs[3].open:
+    with tabs[3]:
+        render_import(get_project_root())
+
+if tabs[4].open:
+    with tabs[4]:
+        render_comparison(get_project_root(), target_run_id=st.session_state.pop("results_comparison_target", None))

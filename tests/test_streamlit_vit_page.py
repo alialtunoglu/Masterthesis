@@ -13,7 +13,7 @@ class StreamlitVitPageTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox[0].label, "Veri seti")
         self.assertEqual(app.selectbox[1].label, "Teacher model")
-        self.assertEqual(app.selectbox[2].label, "Config dosyası")
+        self.assertEqual(app.selectbox[2].label, "Ayar şablonu")
         self.assertIn("swin_v2_t.json", app.selectbox[2].value)
 
     def test_results_explorer_tabs_are_short_and_match_their_headings(self):
@@ -24,9 +24,9 @@ class StreamlitVitPageTests(unittest.TestCase):
         # Turkish heading rendered directly beneath them.
         self.assertEqual(
             labels,
-            ["Sonuçlar", "Grafikler", "Artifactler", "İçe Aktar", "Karşılaştırma ve Rapor"],
+            ["Sonuçlar", "Baseline raporları", "Artifactler", "İçe Aktar", "Karşılaştırma ve Rapor"],
         )
-        self.assertTrue(all(len(label) <= 12 for label in labels[:4]), labels)
+        self.assertTrue(all(len(label) <= 18 for label in labels[:4]), labels)
 
 
 if __name__ == "__main__":

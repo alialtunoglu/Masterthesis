@@ -45,6 +45,13 @@ def open_queued_job(job):
     st.switch_page("pages/3_Job_Monitor.py")
 
 
+def open_job_results(job, *, comparison=False):
+    st.session_state["results_target_job_id"] = str(job["job_id"])
+    st.session_state["results_target_run_id"] = str(job.get("mlflow_run_id") or job.get("run_id") or "")
+    st.session_state["results_target_view"] = "comparison" if comparison else "results"
+    st.switch_page("pages/4_Results_Explorer.py")
+
+
 def compact_results(frame: pd.DataFrame) -> pd.DataFrame:
     columns = ["model_name", "student_model", "student_model_name", "teacher_model", "teacher_model_name",
                "teacher_models", "kd_type", "test_macro_f1", "test_accuracy", "best_val_macro_f1",

@@ -144,6 +144,10 @@ def _read_manifest(archive: Path) -> tuple[dict, list[zipfile.ZipInfo]]:
         if names.count("manifest.json") != 1:
             raise ExternalRunImportError("Bundle must contain exactly one manifest.json.")
         manifest = json.loads(bundle.read("manifest.json"))
+    if not isinstance(manifest, dict):
+        raise ExternalRunImportError("Bundle manifest must be a JSON object.")
+    if not isinstance(manifest.get("files"), list) or any(not isinstance(item, dict) for item in manifest["files"]):
+        raise ExternalRunImportError("Bundle files must be a list of artifact records.")
     expected = {"manifest.json", *(item.get("member", "") for item in manifest.get("files", []))}
     if set(names) != expected:
         raise ExternalRunImportError("Bundle contains missing or unexpected files.")
@@ -163,6 +167,8 @@ def _validate_manifest(root: Path, bundle_dir: Path, manifest: dict) -> None:
     if stage not in ACCEPTED_STAGES:
         raise ExternalRunImportError(f"Unsupported stage: {stage}")
     row = manifest.get("result_row") or {}
+    if not isinstance(row, dict) or (manifest.get("checkpoint") is not None and not isinstance(manifest["checkpoint"], dict)):
+        raise ExternalRunImportError("Result and checkpoint records must be JSON objects.")
     if row.get("stage") != stage:
         raise ExternalRunImportError("Manifest and result stage do not match.")
     if row.get("dataset_name") != manifest.get("dataset") or (row.get("model_name") or row.get("student_model_name")) != manifest.get("model"):
@@ -234,7 +240,7 @@ def _validate_manifest(root: Path, bundle_dir: Path, manifest: dict) -> None:
             if local_split.is_file() and _sha256(local_split) != split["sha256"]:
                 raise ValueError("Local split differs from portable split")
             _validate_v2_artifacts(bundle_dir, manifest)
-        except (KeyError, TypeError, ValueError) as error:
+        except (KeyError, TypeError, ValueError, AttributeError) as error:
             raise ExternalRunImportError(f"Invalid v2 provenance: {error}") from error
         return
     split = manifest.get("split")
@@ -292,17 +298,13 @@ def _delete_mlflow_run(run_id: str) -> None:
     MlflowClient().delete_run(run_id)
 
 
-def import_external_bundle(
-    root: Path,
-    bundle_dir: Path,
-    *,
-    register_run: Callable[[dict, list[Path]], str] = _default_register_run,
-    delete_run: Callable[[str], None] = _delete_mlflow_run,
-) -> dict:
+def _load_bundle(root: Path, bundle_dir: Path) -> tuple[dict, Path]:
     root = root.resolve()
     inbox = (root / "runs" / "import_inbox").resolve()
+    if bundle_dir.is_symlink():
+        raise ExternalRunImportError("Bundle directory cannot be a symlink.")
     bundle_dir = bundle_dir.resolve()
-    if bundle_dir.is_symlink() or not bundle_dir.is_relative_to(inbox):
+    if not bundle_dir.is_relative_to(inbox):
         raise ExternalRunImportError("Bundle must be inside runs/import_inbox.")
     if any(path.is_symlink() or not path.is_file() for path in bundle_dir.iterdir()):
         raise ExternalRunImportError("Bundle directory may contain regular files only.")
@@ -316,6 +318,69 @@ def import_external_bundle(
         expected_files.add(str(manifest["checkpoint"].get("filename", "")))
     if {path.name for path in bundle_dir.iterdir()} != expected_files:
         raise ExternalRunImportError("Bundle directory contains unexpected files.")
+    return manifest, archives[0]
+
+
+def inspect_external_bundle(root: Path, bundle_dir: Path) -> dict:
+    """Check the complete package without extracting files or registering a run."""
+    root = root.resolve()
+    try:
+        manifest, archive = _load_bundle(root, bundle_dir)
+        stage = manifest["stage"]
+        with zipfile.ZipFile(archive) as bundle:
+            for item in manifest.get("files", []):
+                target_value = str(item.get("target", ""))
+                if not target_value.startswith(RESULT_PREFIXES[stage]):
+                    raise ExternalRunImportError("Artifact target is outside stage results.")
+                target = _destination(root, target_value)
+                digest = hashlib.sha256()
+                size = 0
+                with bundle.open(item["member"]) as source:
+                    for block in iter(lambda: source.read(1024 * 1024), b""):
+                        digest.update(block)
+                        size += len(block)
+                if size != item.get("size") or digest.hexdigest() != item.get("sha256"):
+                    raise ExternalRunImportError(f"Artifact hash mismatch: {target_value}")
+                if target.exists() and (not target.is_file() or _sha256(target) != item["sha256"]):
+                    raise ExternalRunImportError(f"Artifact target collision: {target_value}")
+        checkpoint = manifest.get("checkpoint")
+        if checkpoint:
+            source = bundle_dir / str(checkpoint.get("filename", ""))
+            target_value = str(checkpoint.get("target", ""))
+            if not target_value.startswith(CHECKPOINT_PREFIXES[stage]):
+                raise ExternalRunImportError("Checkpoint target is outside the expected stage directory.")
+            target = _destination(root, target_value)
+            if not source.is_file() or source.stat().st_size > MAX_CHECKPOINT_BYTES:
+                raise ExternalRunImportError("Checkpoint is missing or too large.")
+            if _sha256(source) != checkpoint.get("sha256"):
+                raise ExternalRunImportError("Checkpoint hash mismatch.")
+            if target.exists() and (not target.is_file() or _sha256(target) != checkpoint["sha256"]):
+                raise ExternalRunImportError(f"Checkpoint target collision: {target_value}")
+        receipt = root / "runs" / "imported" / f"{manifest['bundle_id']}.json"
+        row = manifest["result_row"]
+        return {
+            "bundle_id": manifest["bundle_id"], "run_name": manifest["run_name"],
+            "stage": stage, "dataset": manifest["dataset"], "model": manifest["model"],
+            "kd_type": row.get("kd_type"), "seed": row.get("seed"),
+            "checkpoint_available": bool(checkpoint),
+            "status": "imported" if receipt.is_file() else "ready",
+        }
+    except ExternalRunImportError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, zipfile.BadZipFile) as exc:
+        raise ExternalRunImportError(str(exc)) from exc
+
+
+def import_external_bundle(
+    root: Path,
+    bundle_dir: Path,
+    *,
+    register_run: Callable[[dict, list[Path]], str] = _default_register_run,
+    delete_run: Callable[[str], None] = _delete_mlflow_run,
+) -> dict:
+    root = root.resolve()
+    manifest, archive = _load_bundle(root, bundle_dir)
+    bundle_dir = bundle_dir.resolve()
 
     receipt_path = root / "runs" / "imported" / f"{manifest['bundle_id']}.json"
     if receipt_path.exists():
@@ -328,7 +393,7 @@ def import_external_bundle(
     summary_backup = summary_path.read_bytes() if summary_path.exists() else None
     local_run_id = ""
     try:
-        with zipfile.ZipFile(archives[0]) as bundle:
+        with zipfile.ZipFile(archive) as bundle:
             for item in manifest.get("files", []):
                 target_value = str(item.get("target", ""))
                 if not target_value.startswith(RESULT_PREFIXES[stage]):

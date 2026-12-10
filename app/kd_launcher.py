@@ -20,6 +20,7 @@ from src.training.teacher_catalog import find_compatible_teacher_runs, validate_
 from src.training.kd_features import default_feature_layer
 from src.training.multi_kd_aggregation import resolve_teacher_weights
 from app.gpu_view import render_gpu_selection
+from app.launch_summary import render_experiment_summary, template_label
 
 KD_LABELS = {"logit_based": "Logit / Response-based", "feature_based": "Feature-based", "relation_based": "Relation-based"}
 
@@ -41,6 +42,12 @@ def _teacher_input(row):
             "checkpoint_path": str(row["checkpoint_path"]), "checkpoint_sha256": row["checkpoint_sha256"],
             "portable_input": row.get("_portable_teacher_input"),
             "best_val_macro_f1": float(row["best_val_macro_f1"]) if pd.notna(row.get("best_val_macro_f1")) else None}
+
+
+def _teacher_label(row):
+    score = row.get("best_val_macro_f1")
+    metric = f"Val F1 {float(score):.1%}" if pd.notna(score) else "Val F1 yok"
+    return f"{metric} · {str(row['mlflow_run_id'])[:12]}"
 
 
 def validate_models(root, payload, classes):
@@ -141,8 +148,10 @@ def render_kd_launcher(*, multi=False, unified=False):
     for model in sorted(selected_models):
         rows = [row for row in candidates if row["model_name"] == model]
         index = st.selectbox(f"Teacher run · {model}", range(len(rows)),
-                             format_func=lambda index: f"{rows[index]['mlflow_run_id']} · val F1 {float(rows[index].get('best_val_macro_f1') or 0):.4f}")
+                             format_func=lambda index, rows=rows: _teacher_label(rows[index]))
         chosen.append(_teacher_input(rows[index]))
+        with st.expander(f"Öğretmen koşusu ayrıntıları · {model}"):
+            st.code(str(rows[index]["mlflow_run_id"]), language="text")
     portable_inputs = [item.pop("portable_input", None) for item in chosen]
     kd_type = st.selectbox("KD türü", list(KD_LABELS), format_func=KD_LABELS.get)
     aggregation = st.selectbox("Aggregation", ["uniform", "validation_weighted", "manual"]) if multi else None
@@ -160,10 +169,12 @@ def render_kd_launcher(*, multi=False, unified=False):
         except (ValueError, KeyError, TypeError):
             continue
     paths += [item["path"] for item in presets]
-    source = st.radio("Config kaynağı", ["Hazır config", "JSON yükle"], horizontal=True)
+    source = st.radio("Ayar kaynağı", ["Hazır şablon", "JSON yükle"], horizontal=True)
     payload = presets[0]["payload"]
-    if source == "Hazır config":
-        path = st.selectbox("Config dosyası", paths)
+    if source == "Hazır şablon":
+        path = st.selectbox("Ayar şablonu", paths, format_func=template_label)
+        with st.expander("Şablon dosyası ayrıntıları"):
+            st.code(path, language="text")
         payload = json.loads((root / path).read_text(encoding="utf-8"))
     else:
         uploaded = st.file_uploader("KD JSON config", type=["json"])
@@ -282,6 +293,8 @@ def render_kd_launcher(*, multi=False, unified=False):
             st.caption("Tahmini FLOPs = 2 × MACs. Teacher ve adapter maliyetleri student inference modeline dahil değildir.")
     confirmed = st.checkbox("Uzun süren eğitimi onaylıyorum")
     gpu_requested = render_gpu_selection(stage, device=payload["training"].get("device", "auto"))
+    render_experiment_summary(dataset, ref, student, payload["training"], payload["experiment"]["seed"],
+                              gpu_requested, teachers=chosen, method=KD_LABELS[kd_type])
     cols = st.columns(2)
     train_clicked = cols[0].button("Multi-KD Eğitimini Başlat" if multi else "KD Eğitimini Başlat", type="primary", disabled=not valid or not confirmed)
     dry_clicked = cols[1].button("Multi-KD Dry Run Başlat" if multi else "KD Dry Run Başlat", disabled=not valid)

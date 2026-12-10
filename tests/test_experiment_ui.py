@@ -170,16 +170,29 @@ class ExperimentUITests(unittest.TestCase):
         dataset, model, config = app.selectbox[:3]
         self.assertEqual(dataset.label, "Veri seti")
         self.assertEqual(model.label, "Student model")
-        for option in config.options:
-            if option:
-                payload = json.loads(Path(option).read_text(encoding="utf-8"))
-                self.assertEqual((payload["dataset_name"], payload["model_name"]), (dataset.value, model.value))
+        def check_config_options():
+            config = app.selectbox[2]
+            self.assertEqual(config.label, "Ayar şablonu")
+            # AppTest.select_index re-formats labels; deserialize to the actual option first.
+            metadata = app.session_state._state._new_widget_state.widget_metadata[config.id]
+            paths = [metadata.deserializer(option) for option in config.options]
+            self.assertTrue(paths)
+            for path in paths:
+                app.selectbox[2].select(path).run(timeout=60)
+                self.assertFalse(app.exception)
+                selected = app.selectbox[2].value
+                self.assertEqual(selected, path)
+                payload = json.loads(Path(selected).read_text(encoding="utf-8"))
+                self.assertEqual((payload["dataset_name"], payload["model_name"]),
+                                 (app.selectbox[0].value, app.selectbox[1].value))
+        check_config_options()
+        dataset = app.selectbox[0]
         dataset.select("plantpathology2021").run(timeout=60)
         model = app.selectbox[1]
         model.select("resnet18").run(timeout=60)
         self.assertFalse(app.exception)
-        self.assertTrue(all("plantpathology2021" in option and "resnet18" in option
-                            for option in app.selectbox[2].options if option))
+        self.assertEqual((app.selectbox[0].value, app.selectbox[1].value), ("plantpathology2021", "resnet18"))
+        check_config_options()
 
     def test_finished_job_has_no_stop_or_cancel_controls(self):
         job = {"job_id": "finished-fixture", "status": "finished", "stage": "baseline",
@@ -204,6 +217,8 @@ class ExperimentUITests(unittest.TestCase):
         labels = [metric.label for metric in app.metric]
         self.assertNotIn("feature_loss", labels)
         self.assertNotIn("teacher_student_agreement", labels)
+        self.assertEqual(next(metric.value for metric in app.metric
+                              if metric.label == "Validation Macro-F1 (%)"), "80.00%")
 
     def test_new_experiment_dispatches_without_duplicate_titles(self):
         app = AppTest.from_file("app/streamlit_app.py").run(timeout=60)
@@ -217,10 +232,13 @@ class ExperimentUITests(unittest.TestCase):
             {"dataset_name": "appleleaf9", "model_name": "resnet18", "test_macro_f1": .8, "test_accuracy": .85},
             {"dataset_name": "plantvillage", "model_name": "resnet18", "test_macro_f1": .99, "test_accuracy": .99},
         ])
+        original = frame.copy(deep=True)
         with patch("app.result_loader.load_csv_if_exists", return_value=frame):
             app = AppTest.from_file("app/pages/4_Results_Explorer.py").run(timeout=60)
         self.assertFalse(app.exception)
-        self.assertEqual(app.dataframe[0].value["test_macro_f1"].tolist(), [.8])
+        self.assertEqual(app.dataframe[0].value["Test Macro-F1 (%)"].tolist(), [80.0])
+        self.assertEqual(frame["test_macro_f1"].tolist(), [.8, .99])
+        pd.testing.assert_frame_equal(frame, original)
 
 
 if __name__ == "__main__":
