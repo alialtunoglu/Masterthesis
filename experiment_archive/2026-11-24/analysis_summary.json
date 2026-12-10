@@ -1,0 +1,1635 @@
+{
+  "archives": [
+    {
+      "path": "C:/Users/alial/Desktop/kd42_results_20261124_230051.tar",
+      "bytes": 578457600,
+      "sha256": "f4f713157c750b70df04276efe07ee33ae31d0df0ffd1f746d5cedd491f24391",
+      "count": 42
+    },
+    {
+      "path": "//wsl.localhost/Ubuntu-26.04/home/alialtunoglu/projects/MasterThesis/experiment_archive/2026-11-17/replication_results_20261117_001619.tar",
+      "bytes": 94259200,
+      "sha256": "8fb24358d5cc90908225aa296ce35dca26aa38c6e00283140bcd09e40ce8c360",
+      "count": 9
+    }
+  ],
+  "unique": {
+    "source_commit": [
+      "597809741ef333a498249086be0196b2d04b24d0"
+    ],
+    "versions": [
+      {
+        "numpy": "2.4.6",
+        "torch": "2.7.1+cu128",
+        "torchvision": "0.22.1+cu128"
+      }
+    ],
+    "precision": [
+      {
+        "mixed_precision": false
+      }
+    ],
+    "dataset_ref": [
+      {
+        "dataset_id": "plantpathology2021_clean",
+        "revision": "629dfca94858f0bd429bd289b2a83a59dd4beed293e602780193d10afdb6af08",
+        "split_id": "955c38474715ffd540121ab2be7699430e22f9956c110d7cd1617b4b8d007b72"
+      }
+    ],
+    "split_fingerprint": [
+      "d55881c0d019a6a0ae1dee1cb3727c7abd2b5969233232c280f22f10d592e77f"
+    ],
+    "class_mapping_hash": [
+      "d937e4ce700c8bc304027148040d996fcadc8b61010f1a07812d8aba5eaffb13"
+    ]
+  },
+  "protocol": {
+    "augmentation": true,
+    "batch_size": 32,
+    "early_stopping_patience": 7,
+    "epochs": 30,
+    "image_size": 224,
+    "learning_rate": 0.0003,
+    "monitor_metric": "val_macro_f1",
+    "optimizer": "adamw",
+    "optimizer_params": {},
+    "scheduler": "cosine",
+    "scheduler_params": {},
+    "student_pretrained": true,
+    "weight_decay": 0.0001
+  },
+  "stages": {
+    "baseline": 6,
+    "multi_teacher_knowledge_distillation": 18,
+    "knowledge_distillation": 18
+  },
+  "groups": [
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.8789052946839678,
+          "sd": 0.004780359093320098
+        },
+        "test_macro_f1": {
+          "mean": 0.875907891328187,
+          "sd": 0.007080579911146587
+        },
+        "test_accuracy": {
+          "mean": 0.8924980665119876,
+          "sd": 0.005617107133153103
+        },
+        "training_time_seconds": {
+          "mean": 19316.978973588983,
+          "sd": 987.5550685292988
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "delta_val_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "params": 380436,
+      "macs": null,
+      "flops": null,
+      "adapter": 0,
+      "classes": {
+        "complex": 0.7431102461569624,
+        "frog_eye_leaf_spot": 0.8834597973353954,
+        "healthy": 0.9232414369843437,
+        "powdery_mildew": 0.8843700159489633,
+        "rust": 0.9154831373912646,
+        "scab": 0.9057827141521925
+      }
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.8787240198148061,
+          "sd": 0.006167544528427233
+        },
+        "test_macro_f1": {
+          "mean": 0.8650768808920649,
+          "sd": 0.00789692799848705
+        },
+        "test_accuracy": {
+          "mean": 0.8872131992781644,
+          "sd": 0.008151282162290477
+        },
+        "training_time_seconds": {
+          "mean": 11946.93395360501,
+          "sd": 1048.737505636872
+        }
+      },
+      "delta_test_pp": {
+        "mean": -1.083101043612215,
+        "sd": 1.08187589193916,
+        "wins": 1
+      },
+      "delta_val_pp": {
+        "mean": -0.01812748691617516,
+        "sd": 0.8103702967995134,
+        "wins": 1
+      },
+      "params": 380436,
+      "macs": 2824150,
+      "flops": 5648300,
+      "adapter": 774144,
+      "classes": {
+        "complex": 0.6996601950079838,
+        "frog_eye_leaf_spot": 0.8811853222210649,
+        "healthy": 0.9246607699078097,
+        "powdery_mildew": 0.8735701555442373,
+        "rust": 0.9081237444056504,
+        "scab": 0.9032610982656433
+      }
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.8842708894808217,
+          "sd": 0.004581743579996804
+        },
+        "test_macro_f1": {
+          "mean": 0.8729259328897383,
+          "sd": 0.00742269527864624
+        },
+        "test_accuracy": {
+          "mean": 0.8957205465326115,
+          "sd": 0.005856053978654545
+        },
+        "training_time_seconds": {
+          "mean": 20870.79704904665,
+          "sd": 336.0231767256933
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9583812767281147,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.9682907965970611,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": -0.2981958438448766,
+        "sd": 1.4293142377038046,
+        "wins": 2
+      },
+      "delta_val_pp": {
+        "mean": 0.5365594796853909,
+        "sd": 0.6423968416783234,
+        "wins": 3
+      },
+      "params": 380436,
+      "macs": 2824150,
+      "flops": 5648300,
+      "adapter": 1560576,
+      "classes": {
+        "complex": 0.6966369988932766,
+        "frog_eye_leaf_spot": 0.897235671462614,
+        "healthy": 0.9332622139305529,
+        "powdery_mildew": 0.8851644137945921,
+        "rust": 0.9150169986897355,
+        "scab": 0.9102393005676588
+      }
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.8820833200332444,
+          "sd": 0.003212888011959125
+        },
+        "test_macro_f1": {
+          "mean": 0.8690741366116869,
+          "sd": 0.006439524804678548
+        },
+        "test_accuracy": {
+          "mean": 0.8894044856921887,
+          "sd": 0.007468371197149275
+        },
+        "training_time_seconds": {
+          "mean": 13954.689414687338,
+          "sd": 3469.750650552707
+        }
+      },
+      "delta_test_pp": {
+        "mean": -0.6833754716500126,
+        "sd": 0.2810852650395069,
+        "wins": 0
+      },
+      "delta_val_pp": {
+        "mean": 0.31780253492766547,
+        "sd": 0.6609322402628126,
+        "wins": 2
+      },
+      "params": 380436,
+      "macs": 2824150,
+      "flops": 5648300,
+      "adapter": 786432,
+      "classes": {
+        "complex": 0.7055672570790111,
+        "frog_eye_leaf_spot": 0.8835225874561674,
+        "healthy": 0.924796067086251,
+        "powdery_mildew": 0.8794244015549342,
+        "rust": 0.9188560911823257,
+        "scab": 0.9022784153114319
+      }
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9311469348457434,
+          "sd": 0.004460869053248692
+        },
+        "test_macro_f1": {
+          "mean": 0.9255778121229667,
+          "sd": 0.012484998545471407
+        },
+        "test_accuracy": {
+          "mean": 0.9395462748130962,
+          "sd": 0.009876572701464576
+        },
+        "training_time_seconds": {
+          "mean": 23366.89177268336,
+          "sd": 8876.606185002483
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "delta_val_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "params": 1524006,
+      "macs": null,
+      "flops": null,
+      "adapter": 0,
+      "classes": {
+        "complex": 0.8069218763842361,
+        "frog_eye_leaf_spot": 0.9304689750632498,
+        "healthy": 0.9704591851411729,
+        "powdery_mildew": 0.9491077863553419,
+        "rust": 0.9409652003572149,
+        "scab": 0.9555438494365852
+      }
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9446536869325299,
+          "sd": 0.003498130639899037
+        },
+        "test_macro_f1": {
+          "mean": 0.9341769487042092,
+          "sd": 0.005179011174131388
+        },
+        "test_accuracy": {
+          "mean": 0.9492137148749678,
+          "sd": 0.005250170625010637
+        },
+        "training_time_seconds": {
+          "mean": 23073.771005701,
+          "sd": 8050.400355599769
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0.8599136581242376,
+        "sd": 0.75642466768469,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.3506752086786495,
+        "sd": 0.10067636172497128,
+        "wins": 3
+      },
+      "params": 1524006,
+      "macs": 55508574,
+      "flops": 111017148,
+      "adapter": 1161216,
+      "classes": {
+        "complex": 0.8152238962596083,
+        "frog_eye_leaf_spot": 0.9380427554312688,
+        "healthy": 0.979320753679835,
+        "powdery_mildew": 0.9494030147990056,
+        "rust": 0.9575172478770134,
+        "scab": 0.9655540241785233
+      }
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9460122701291923,
+          "sd": 0.00017400225064317218
+        },
+        "test_macro_f1": {
+          "mean": 0.941864307070407,
+          "sd": 0.003954058929177618
+        },
+        "test_accuracy": {
+          "mean": 0.954240783707141,
+          "sd": 0.0019075339761469978
+        },
+        "training_time_seconds": {
+          "mean": 26074.076567816664,
+          "sd": 3105.7650258617095
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9583812767281147,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.9682907965970611,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.628649494744024,
+        "sd": 1.4459177920542736,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.4865335283448948,
+        "sd": 0.4603771042440215,
+        "wins": 3
+      },
+      "params": 1524006,
+      "macs": 55508574,
+      "flops": 111017148,
+      "adapter": 2340864,
+      "classes": {
+        "complex": 0.8296368545480383,
+        "frog_eye_leaf_spot": 0.943617792589048,
+        "healthy": 0.9808806411122634,
+        "powdery_mildew": 0.9690022927795565,
+        "rust": 0.9604276395129038,
+        "scab": 0.9676206218806322
+      }
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.942543969973734,
+          "sd": 0.0025681661715199365
+        },
+        "test_macro_f1": {
+          "mean": 0.9378599240726431,
+          "sd": 0.0027579741315077047
+        },
+        "test_accuracy": {
+          "mean": 0.951276102088167,
+          "sd": 0.0010231056887334237
+        },
+        "training_time_seconds": {
+          "mean": 23962.593813097996,
+          "sd": 2346.869931473337
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.2282111949676322,
+        "sd": 0.9794342785100179,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.139703512799058,
+        "sd": 0.19342995528185863,
+        "wins": 3
+      },
+      "params": 1524006,
+      "macs": 55508574,
+      "flops": 111017148,
+      "adapter": 1179648,
+      "classes": {
+        "complex": 0.8199815510160338,
+        "frog_eye_leaf_spot": 0.942667125329664,
+        "healthy": 0.9794283394832582,
+        "powdery_mildew": 0.9635420788031294,
+        "rust": 0.9570587277071704,
+        "scab": 0.9644817220966032
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "baseline",
+      "teachers": [],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9083302061414699,
+          "sd": 0.004431589243559172
+        },
+        "test_macro_f1": {
+          "mean": 0.9070607114291643,
+          "sd": 0.006416114268636981
+        },
+        "test_accuracy": {
+          "mean": 0.9211136890951276,
+          "sd": 0.0027885160676442773
+        },
+        "training_time_seconds": {
+          "mean": 25236.276060991328,
+          "sd": 5460.737474216766
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "delta_val_pp": {
+        "mean": 0,
+        "sd": 0,
+        "wins": 0
+      },
+      "params": 347942,
+      "macs": null,
+      "flops": null,
+      "adapter": 0,
+      "classes": {
+        "complex": 0.7603025552190419,
+        "frog_eye_leaf_spot": 0.9224711161090646,
+        "healthy": 0.9463814887059033,
+        "powdery_mildew": 0.9389274523695782,
+        "rust": 0.9419421938979613,
+        "scab": 0.9323394622734369
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.921908828263863,
+          "sd": 0.0016610815254168372
+        },
+        "test_macro_f1": {
+          "mean": 0.9185735839770193,
+          "sd": 0.001925684375462553
+        },
+        "test_accuracy": {
+          "mean": 0.9327146171693735,
+          "sd": 0.0010231056887333816
+        },
+        "training_time_seconds": {
+          "mean": 22686.72690966733,
+          "sd": 3973.3300254739183
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9547105481827297,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.965583913379737,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.1512872547854973,
+        "sd": 0.8311264770930641,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.3578622122393136,
+        "sd": 0.5726686003676638,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 4030464,
+      "classes": {
+        "complex": 0.779869181448706,
+        "frog_eye_leaf_spot": 0.9290383803181115,
+        "healthy": 0.9594098217775615,
+        "powdery_mildew": 0.9499989711616613,
+        "rust": 0.9451565172588716,
+        "scab": 0.9479686318972033
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9220650231513573,
+          "sd": 0.005524043710416456
+        },
+        "test_macro_f1": {
+          "mean": 0.9174298213830673,
+          "sd": 0.0013982202201786255
+        },
+        "test_accuracy": {
+          "mean": 0.9323279195668988,
+          "sd": 0.0021530411302513597
+        },
+        "training_time_seconds": {
+          "mean": 20670.04483819231,
+          "sd": 6463.072090934895
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9563691204823156,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.9667440061871616,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.0369109953902944,
+        "sd": 0.7494412704105329,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.3734817009887434,
+        "sd": 0.9545256238211255,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 6127616,
+      "classes": {
+        "complex": 0.7758719041461423,
+        "frog_eye_leaf_spot": 0.9335389375721658,
+        "healthy": 0.9576058822175199,
+        "powdery_mildew": 0.9470443541481792,
+        "rust": 0.944226726491138,
+        "scab": 0.9462911237232582
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9164019006658307,
+          "sd": 0.00248276319048746
+        },
+        "test_macro_f1": {
+          "mean": 0.9164953488191007,
+          "sd": 0.0016429247725237672
+        },
+        "test_accuracy": {
+          "mean": 0.9320701211652488,
+          "sd": 0.0017860797190707787
+        },
+        "training_time_seconds": {
+          "mean": 21843.48408014768,
+          "sd": 6301.698913752329
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9520915266373279,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.9632637277648879,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0.9434637389936329,
+        "sd": 0.7893876010361404,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 0.8071694524360814,
+        "sd": 0.6589395871527808,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 4063232,
+      "classes": {
+        "complex": 0.775441666059148,
+        "frog_eye_leaf_spot": 0.9341959795532939,
+        "healthy": 0.9588032889771841,
+        "powdery_mildew": 0.9428173478494426,
+        "rust": 0.9425925401689152,
+        "scab": 0.9451212703066199
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9181292752969654,
+          "sd": 0.0021872870007892593
+        },
+        "test_macro_f1": {
+          "mean": 0.9157068876119341,
+          "sd": 0.005420716988132289
+        },
+        "test_accuracy": {
+          "mean": 0.9301366331528744,
+          "sd": 0.005594878683735668
+        },
+        "training_time_seconds": {
+          "mean": 18780.739033727332,
+          "sd": 7882.205251710474
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0.8646176182769749,
+        "sd": 0.8899292518378987,
+        "wins": 2
+      },
+      "delta_val_pp": {
+        "mean": 0.979906915549548,
+        "sd": 0.3335533097298242,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 2064384,
+      "classes": {
+        "complex": 0.7778635622244645,
+        "frog_eye_leaf_spot": 0.9320542442898051,
+        "healthy": 0.9546936049917523,
+        "powdery_mildew": 0.944731374506199,
+        "rust": 0.9401424047836983,
+        "scab": 0.9447561348756858
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9210905852862775,
+          "sd": 0.006430573245420537
+        },
+        "test_macro_f1": {
+          "mean": 0.9193914737466263,
+          "sd": 0.008631338960971093
+        },
+        "test_accuracy": {
+          "mean": 0.9338747099767981,
+          "sd": 0.009093562270924057
+        },
+        "training_time_seconds": {
+          "mean": 22812.892591299315,
+          "sd": 7486.50854451673
+        },
+        "ensemble_test_macro_f1": {
+          "mean": 0.9583812767281147,
+          "sd": 0
+        },
+        "ensemble_test_accuracy": {
+          "mean": 0.9682907965970611,
+          "sd": 0
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.2330762317461958,
+        "sd": 0.4831780802949243,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.2760379144807654,
+        "sd": 0.4344185610751611,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 4161536,
+      "classes": {
+        "complex": 0.7792155377331708,
+        "frog_eye_leaf_spot": 0.9310151723439308,
+        "healthy": 0.960380798516055,
+        "powdery_mildew": 0.9534095214179807,
+        "rust": 0.9406040554492867,
+        "scab": 0.9517237570193339
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9198748194871562,
+          "sd": 0.0038211717293258006
+        },
+        "test_macro_f1": {
+          "mean": 0.9225562321254526,
+          "sd": 0.003948859633935186
+        },
+        "test_accuracy": {
+          "mean": 0.9368393915957721,
+          "sd": 0.0031494693794459076
+        },
+        "training_time_seconds": {
+          "mean": 24071.609818366334,
+          "sd": 2050.5545893450503
+        }
+      },
+      "delta_test_pp": {
+        "mean": 1.5495520696288234,
+        "sd": 0.2671244641608013,
+        "wins": 3
+      },
+      "delta_val_pp": {
+        "mean": 1.1544613345686277,
+        "sd": 0.8222830552719019,
+        "wins": 3
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 2097152,
+      "classes": {
+        "complex": 0.7879038695423192,
+        "frog_eye_leaf_spot": 0.9418692333465061,
+        "healthy": 0.9596332322697263,
+        "powdery_mildew": 0.9519479092331996,
+        "rust": 0.9446138831783176,
+        "scab": 0.9493692651826462
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9089902420716839,
+          "sd": 0.007859989510382285
+        },
+        "test_macro_f1": {
+          "mean": 0.9007582419017798,
+          "sd": 0.004994228082800694
+        },
+        "test_accuracy": {
+          "mean": 0.9176334106728539,
+          "sd": 0.00696055684454755
+        },
+        "training_time_seconds": {
+          "mean": 19870.65598048233,
+          "sd": 6171.93072078159
+        }
+      },
+      "delta_test_pp": {
+        "mean": -0.6302469527384594,
+        "sd": 0.767295135742014,
+        "wins": 0
+      },
+      "delta_val_pp": {
+        "mean": 0.06600359302139831,
+        "sd": 0.9175930012784024,
+        "wins": 1
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 0,
+      "classes": {
+        "complex": 0.7451175224452738,
+        "frog_eye_leaf_spot": 0.9181214877220099,
+        "healthy": 0.945736626564516,
+        "powdery_mildew": 0.9315955476786312,
+        "rust": 0.9302775839158717,
+        "scab": 0.9337006830843759
+      }
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "metrics": {
+        "best_val_macro_f1": {
+          "mean": 0.9112747715396482,
+          "sd": 0.0011269117985865727
+        },
+        "test_macro_f1": {
+          "mean": 0.9089446476485008,
+          "sd": 0.008074558192056727
+        },
+        "test_accuracy": {
+          "mean": 0.9247228667182263,
+          "sd": 0.004481912516296403
+        },
+        "training_time_seconds": {
+          "mean": 18535.107541204663,
+          "sd": 1404.2421489294675
+        }
+      },
+      "delta_test_pp": {
+        "mean": 0.18839362193364684,
+        "sd": 0.22245786319540856,
+        "wins": 2
+      },
+      "delta_val_pp": {
+        "mean": 0.29445653981782965,
+        "sd": 0.43679858963972945,
+        "wins": 2
+      },
+      "params": 347942,
+      "macs": 39466550,
+      "flops": 78933100,
+      "adapter": 0,
+      "classes": {
+        "complex": 0.7647495494093697,
+        "frog_eye_leaf_spot": 0.9232235533712544,
+        "healthy": 0.9523136677654762,
+        "powdery_mildew": 0.9350576318372847,
+        "rust": 0.9383727444242578,
+        "scab": 0.9399507390833618
+      }
+    }
+  ],
+  "rows": [
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 123,
+      "val": 0.8843858179787762,
+      "test": 0.8839028206160563,
+      "acc": 0.8982985305491106,
+      "best": 19,
+      "epochs": 26,
+      "run_id": "49a5255a487840de8d82d2d1abd47dbb"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 2026,
+      "val": 0.8767348850984047,
+      "test": 0.8733921287931833,
+      "acc": 0.8921113689095128,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "fa41ded565634636ad5497e753b82fa6"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 42,
+      "val": 0.8755951809747224,
+      "test": 0.8704287245753215,
+      "acc": 0.8870843000773395,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "d880345247ae4a8ea6da46017fa1de77"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.8852094663489675,
+      "test": 0.8644274229236397,
+      "acc": 0.8890177880897139,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "82b73e4e31f04aa0b3927e148b9d249d"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.8792925346988473,
+      "test": 0.8781384642955915,
+      "acc": 0.89984532095901,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "59914ac77a1b4bce8186cbc1d5faafab"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.8883106673946504,
+      "test": 0.8762119114499836,
+      "acc": 0.8982985305491106,
+      "best": 22,
+      "epochs": 29,
+      "run_id": "92da44dda1fd438ca7c5558baf8ca39f"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.8789970406324268,
+      "test": 0.8666207328374392,
+      "acc": 0.8894044856921887,
+      "best": 10,
+      "epochs": 17,
+      "run_id": "970d2108740b4d4894e8a77f40aa1320"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.8724244987589992,
+      "test": 0.8565220337010072,
+      "acc": 0.8781902552204176,
+      "best": 8,
+      "epochs": 15,
+      "run_id": "aaf3b9b0cc244dbb8af5c4bced5b0b16"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.8847505200529922,
+      "test": 0.8720878761377482,
+      "acc": 0.8940448569218871,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "141d1b02d18841a3aed09160b32784ef"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.881238745307896,
+      "test": 0.8763655920429173,
+      "acc": 0.8975251353441609,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "8a9ea6f16ed04324a89b68d97f84dfc1"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.8793770822597934,
+      "test": 0.8641660745580868,
+      "acc": 0.882830626450116,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "a4e19a2dde6e46838dfdf89d4ac75306"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.8856341325320439,
+      "test": 0.8666907432340566,
+      "acc": 0.8878576952822892,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "943ed3f538254a299e249628d97a35f0"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 123,
+      "val": 0.9261204152605473,
+      "test": 0.9119730910650441,
+      "acc": 0.92846094354215,
+      "best": 7,
+      "epochs": 14,
+      "run_id": "8ffd99b6be8f4bbe818c55d4c5fa4fc9"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 2026,
+      "val": 0.9326855519576824,
+      "test": 0.928249935082186,
+      "acc": 0.94276875483372,
+      "best": 30,
+      "epochs": 30,
+      "run_id": "825aff327a7848acb86189ed8d64cee1"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 42,
+      "val": 0.9346348373190004,
+      "test": 0.9365104102216703,
+      "acc": 0.9474091260634184,
+      "best": 23,
+      "epochs": 30,
+      "run_id": "58bd6b6987f346d4ac5059961de2c287"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9461466050566539,
+      "test": 0.9449002061696369,
+      "acc": 0.9551430781129157,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "26ae1534d8c141ab8a0e61bbb97f9b4e"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9460744950094268,
+      "test": 0.937393042517295,
+      "acc": 0.9520494972931168,
+      "best": 26,
+      "epochs": 30,
+      "run_id": "3a16642acd8442edbf19c1347dee60e1"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9458157103214964,
+      "test": 0.9432996725242891,
+      "acc": 0.9555297757153906,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "3597611d527d4f65a61846b6d2bc68a3"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.9406571945731307,
+      "test": 0.9282225030754377,
+      "acc": 0.9431554524361949,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "c49e9b0d12a14a8194551da5619153c2"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.9461440408109015,
+      "test": 0.936673973973535,
+      "acc": 0.9524361948955916,
+      "best": 28,
+      "epochs": 30,
+      "run_id": "7122c31bd0944bebaa4173ed95a3301b"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.9471598254135575,
+      "test": 0.9376343690636547,
+      "acc": 0.9520494972931168,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "8f86a196baaf477bbc43cfed0c8f4039"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9395940157407975,
+      "test": 0.9351167804735976,
+      "acc": 0.9501160092807425,
+      "best": 15,
+      "epochs": 22,
+      "run_id": "fac861924c16474ca2fba7335c224117"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9437566400140026,
+      "test": 0.9378304984751921,
+      "acc": 0.9516627996906419,
+      "best": 24,
+      "epochs": 30,
+      "run_id": "b9e50170c302412fb2e8719b3a1962c0"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9442812541664019,
+      "test": 0.9406324932691397,
+      "acc": 0.9520494972931168,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "52e890ba20d14bd6a6498cebe7961ade"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.9211722976382766,
+      "test": 0.916473815129136,
+      "acc": 0.9319412219644239,
+      "best": 16,
+      "epochs": 23,
+      "run_id": "f141eda6449347908d046560e417d2eb"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.9238108255650627,
+      "test": 0.920257099526297,
+      "acc": 0.9323279195668986,
+      "best": 30,
+      "epochs": 30,
+      "run_id": "12e7cb5791dd4be0bd982db3e649ea42"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.9207433615882499,
+      "test": 0.918989837275625,
+      "acc": 0.9338747099767981,
+      "best": 13,
+      "epochs": 20,
+      "run_id": "067d707bb7b44b74aff034fb055bd34a"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9136259965393921,
+      "test": 0.9145993074778374,
+      "acc": 0.9300077339520495,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "bf2a9d8a50a646a5ba1a7dc14764fa22"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.917169465534908,
+      "test": 0.9174978876732823,
+      "acc": 0.9331013147718484,
+      "best": 25,
+      "epochs": 30,
+      "run_id": "d0936298d0034136a476a07aeb1bf375"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.918410239923192,
+      "test": 0.9173888513061823,
+      "acc": 0.9331013147718484,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "4d4031c1ae614c45909dee8b3b291c86"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9158010446901609,
+      "test": 0.916990640253279,
+      "acc": 0.9319412219644239,
+      "best": 10,
+      "epochs": 17,
+      "run_id": "dec15786b2334d88a27263e13215f63b"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9241544245953199,
+      "test": 0.9189949080406888,
+      "acc": 0.9346481051817479,
+      "best": 24,
+      "epochs": 30,
+      "run_id": "0c5b52d96fba4e0db389e551c861d6c1"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9262396001685912,
+      "test": 0.916303915855234,
+      "acc": 0.9303944315545244,
+      "best": 13,
+      "epochs": 20,
+      "run_id": "e4c3bcfafcd848aeba7ee79eea7c852e"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9242641591405469,
+      "test": 0.9236992085787934,
+      "acc": 0.9381283836040216,
+      "best": 23,
+      "epochs": 30,
+      "run_id": "e4a1ad12975c48a3b69a49d718a0305d"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9136901425378595,
+      "test": 0.9094541252506545,
+      "acc": 0.9234338747099768,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "49d287202398488680ea200174390574"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9253174541804262,
+      "test": 0.925021087410431,
+      "acc": 0.940061871616396,
+      "best": 25,
+      "epochs": 30,
+      "run_id": "8b8a5125092c47c3b8e88ca2f8eb08b6"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9052077818036083,
+      "test": 0.8983784822537949,
+      "acc": 0.9176334106728539,
+      "best": 15,
+      "epochs": 22,
+      "run_id": "7afe4439d2274791b131dce267f544e9"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9037366012591166,
+      "test": 0.8973989600275686,
+      "acc": 0.9106728538283063,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "1d80efd933eb4a819cf2daf4f49e4ff8"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9180263431523268,
+      "test": 0.9064972834239757,
+      "acc": 0.9245939675174014,
+      "best": 27,
+      "epochs": 30,
+      "run_id": "58d12a6fbafd463999ace37fd24c78e3"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9110089273951387,
+      "test": 0.9157992564484273,
+      "acc": 0.9288476411446249,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "0fb76eefa8f7406a80539597e59e21b0"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9103045502078452,
+      "test": 0.9000438394669651,
+      "acc": 0.919953596287703,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "87bce993ae504be8bda2c12cc9e71fba"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9125108370159607,
+      "test": 0.91099084703011,
+      "acc": 0.9253673627223511,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "61ef0ba18a4a4f63bba7e422776e31a4"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 42,
+      "val": 0.907648435891362,
+      "test": 0.9071711393397767,
+      "acc": 0.9218870843000774,
+      "best": 13,
+      "epochs": 20,
+      "run_id": "15e6bb2ef2ef47658e5333db05831553"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 123,
+      "val": 0.9130631722332389,
+      "test": 0.9134208989862832,
+      "acc": 0.9234338747099768,
+      "best": 23,
+      "epochs": 30,
+      "run_id": "e275625813154eb2ac14caca6b3e4cf1"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 2026,
+      "val": 0.9042790102998088,
+      "test": 0.9005900959614331,
+      "acc": 0.9180201082753287,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "dae58b2044964c988e473712d1218cf5"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.9197199492456493,
+      "test": 0.9219053576016784,
+      "acc": 0.9365815931941222,
+      "best": 26,
+      "epochs": 30,
+      "run_id": "870f35aa187f4525a587fb9211eee8ac"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.9190329208756697,
+      "test": 0.911853729540677,
+      "acc": 0.9273008507347255,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "77f176b2338845728e3b8da0876d44e1"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.9156349557695772,
+      "test": 0.9133615756934469,
+      "acc": 0.9265274555297757,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "de2519606f8247188d0232419ca11a9a"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9211976354722546,
+      "test": 0.9235453316356681,
+      "acc": 0.9354215003866976,
+      "best": 26,
+      "epochs": 30,
+      "run_id": "986a3518dcb2469cb79f9634c161cb70"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9155680072938118,
+      "test": 0.9259165175195686,
+      "acc": 0.9404485692188709,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "6551ca9f1b26403ca4c0139ffeca548b"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9228588156954021,
+      "test": 0.918206847221121,
+      "acc": 0.9346481051817479,
+      "best": 19,
+      "epochs": 26,
+      "run_id": "e102f8a8b46c40eb96325ccfd0ed69c5"
+    }
+  ]
+}

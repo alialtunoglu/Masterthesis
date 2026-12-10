@@ -29,3 +29,17 @@ runs/jobs/
 /graphify-out/20*/
 .streamlit/secrets.toml
 configs/datasets/.*.lock
+
+# Large raw experiment archives and local lab transfers
+experiment_archive/**/*.tar
+experiment_archive/**/*.zip
+experiment_archive/**/pilot_10_runs/
+KTU_sonuclar/
+
+# Packaging and local agent artifacts
+build/
+*.egg-info/
+.codex/
+.superpowers/
+.impeccable/critique/
+.impeccable/review/

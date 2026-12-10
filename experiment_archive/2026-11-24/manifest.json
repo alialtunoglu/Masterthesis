@@ -1,0 +1,611 @@
+{
+  "archived_at": "2026-11-24",
+  "archive": {
+    "file": "kd42_results_20261124_230051.tar",
+    "bytes": 578457600,
+    "sha256": "f4f713157c750b70df04276efe07ee33ae31d0df0ffd1f746d5cedd491f24391",
+    "verified_against_source": true
+  },
+  "new_run_count": 42,
+  "reference_run_count": 9,
+  "analysis_includes_pilot": false,
+  "runs": [
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 123,
+      "val": 0.8843858179787762,
+      "test": 0.8839028206160563,
+      "acc": 0.8982985305491106,
+      "best": 19,
+      "epochs": 26,
+      "run_id": "49a5255a487840de8d82d2d1abd47dbb"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 2026,
+      "val": 0.8767348850984047,
+      "test": 0.8733921287931833,
+      "acc": 0.8921113689095128,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "fa41ded565634636ad5497e753b82fa6"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 42,
+      "val": 0.8755951809747224,
+      "test": 0.8704287245753215,
+      "acc": 0.8870843000773395,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "d880345247ae4a8ea6da46017fa1de77"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.8852094663489675,
+      "test": 0.8644274229236397,
+      "acc": 0.8890177880897139,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "82b73e4e31f04aa0b3927e148b9d249d"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.8792925346988473,
+      "test": 0.8781384642955915,
+      "acc": 0.89984532095901,
+      "best": 21,
+      "epochs": 28,
+      "run_id": "59914ac77a1b4bce8186cbc1d5faafab"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.8883106673946504,
+      "test": 0.8762119114499836,
+      "acc": 0.8982985305491106,
+      "best": 22,
+      "epochs": 29,
+      "run_id": "92da44dda1fd438ca7c5558baf8ca39f"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.8789970406324268,
+      "test": 0.8666207328374392,
+      "acc": 0.8894044856921887,
+      "best": 10,
+      "epochs": 17,
+      "run_id": "970d2108740b4d4894e8a77f40aa1320"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.8724244987589992,
+      "test": 0.8565220337010072,
+      "acc": 0.8781902552204176,
+      "best": 8,
+      "epochs": 15,
+      "run_id": "aaf3b9b0cc244dbb8af5c4bced5b0b16"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.8847505200529922,
+      "test": 0.8720878761377482,
+      "acc": 0.8940448569218871,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "141d1b02d18841a3aed09160b32784ef"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.881238745307896,
+      "test": 0.8763655920429173,
+      "acc": 0.8975251353441609,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "8a9ea6f16ed04324a89b68d97f84dfc1"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.8793770822597934,
+      "test": 0.8641660745580868,
+      "acc": 0.882830626450116,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "a4e19a2dde6e46838dfdf89d4ac75306"
+    },
+    {
+      "student": "micronet_m0",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.8856341325320439,
+      "test": 0.8666907432340566,
+      "acc": 0.8878576952822892,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "943ed3f538254a299e249628d97a35f0"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 123,
+      "val": 0.9261204152605473,
+      "test": 0.9119730910650441,
+      "acc": 0.92846094354215,
+      "best": 7,
+      "epochs": 14,
+      "run_id": "8ffd99b6be8f4bbe818c55d4c5fa4fc9"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 2026,
+      "val": 0.9326855519576824,
+      "test": 0.928249935082186,
+      "acc": 0.94276875483372,
+      "best": 30,
+      "epochs": 30,
+      "run_id": "825aff327a7848acb86189ed8d64cee1"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "baseline",
+      "teachers": [],
+      "seed": 42,
+      "val": 0.9346348373190004,
+      "test": 0.9365104102216703,
+      "acc": 0.9474091260634184,
+      "best": 23,
+      "epochs": 30,
+      "run_id": "58bd6b6987f346d4ac5059961de2c287"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9461466050566539,
+      "test": 0.9449002061696369,
+      "acc": 0.9551430781129157,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "26ae1534d8c141ab8a0e61bbb97f9b4e"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9460744950094268,
+      "test": 0.937393042517295,
+      "acc": 0.9520494972931168,
+      "best": 26,
+      "epochs": 30,
+      "run_id": "3a16642acd8442edbf19c1347dee60e1"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9458157103214964,
+      "test": 0.9432996725242891,
+      "acc": 0.9555297757153906,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "3597611d527d4f65a61846b6d2bc68a3"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.9406571945731307,
+      "test": 0.9282225030754377,
+      "acc": 0.9431554524361949,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "c49e9b0d12a14a8194551da5619153c2"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.9461440408109015,
+      "test": 0.936673973973535,
+      "acc": 0.9524361948955916,
+      "best": 28,
+      "epochs": 30,
+      "run_id": "7122c31bd0944bebaa4173ed95a3301b"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.9471598254135575,
+      "test": 0.9376343690636547,
+      "acc": 0.9520494972931168,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "8f86a196baaf477bbc43cfed0c8f4039"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9395940157407975,
+      "test": 0.9351167804735976,
+      "acc": 0.9501160092807425,
+      "best": 15,
+      "epochs": 22,
+      "run_id": "fac861924c16474ca2fba7335c224117"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9437566400140026,
+      "test": 0.9378304984751921,
+      "acc": 0.9516627996906419,
+      "best": 24,
+      "epochs": 30,
+      "run_id": "b9e50170c302412fb2e8719b3a1962c0"
+    },
+    {
+      "student": "mobilenet_v3_small",
+      "kind": "feature_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9442812541664019,
+      "test": 0.9406324932691397,
+      "acc": 0.9520494972931168,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "52e890ba20d14bd6a6498cebe7961ade"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 123,
+      "val": 0.9211722976382766,
+      "test": 0.916473815129136,
+      "acc": 0.9319412219644239,
+      "best": 16,
+      "epochs": 23,
+      "run_id": "f141eda6449347908d046560e417d2eb"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 2026,
+      "val": 0.9238108255650627,
+      "test": 0.920257099526297,
+      "acc": 0.9323279195668986,
+      "best": 30,
+      "epochs": 30,
+      "run_id": "12e7cb5791dd4be0bd982db3e649ea42"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf"
+      ],
+      "seed": 42,
+      "val": 0.9207433615882499,
+      "test": 0.918989837275625,
+      "acc": 0.9338747099767981,
+      "best": 13,
+      "epochs": 20,
+      "run_id": "067d707bb7b44b74aff034fb055bd34a"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9136259965393921,
+      "test": 0.9145993074778374,
+      "acc": 0.9300077339520495,
+      "best": 11,
+      "epochs": 18,
+      "run_id": "bf2a9d8a50a646a5ba1a7dc14764fa22"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.917169465534908,
+      "test": 0.9174978876732823,
+      "acc": 0.9331013147718484,
+      "best": 25,
+      "epochs": 30,
+      "run_id": "d0936298d0034136a476a07aeb1bf375"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.918410239923192,
+      "test": 0.9173888513061823,
+      "acc": 0.9331013147718484,
+      "best": 17,
+      "epochs": 24,
+      "run_id": "4d4031c1ae614c45909dee8b3b291c86"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9158010446901609,
+      "test": 0.916990640253279,
+      "acc": 0.9319412219644239,
+      "best": 10,
+      "epochs": 17,
+      "run_id": "dec15786b2334d88a27263e13215f63b"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9241544245953199,
+      "test": 0.9189949080406888,
+      "acc": 0.9346481051817479,
+      "best": 24,
+      "epochs": 30,
+      "run_id": "0c5b52d96fba4e0db389e551c861d6c1"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "densenet201",
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9262396001685912,
+      "test": 0.916303915855234,
+      "acc": 0.9303944315545244,
+      "best": 13,
+      "epochs": 20,
+      "run_id": "e4c3bcfafcd848aeba7ee79eea7c852e"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9242641591405469,
+      "test": 0.9236992085787934,
+      "acc": 0.9381283836040216,
+      "best": 23,
+      "epochs": 30,
+      "run_id": "e4a1ad12975c48a3b69a49d718a0305d"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9136901425378595,
+      "test": 0.9094541252506545,
+      "acc": 0.9234338747099768,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "49d287202398488680ea200174390574"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "feature_based",
+      "teachers": [
+        "regnet_y_8gf",
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9253174541804262,
+      "test": 0.925021087410431,
+      "acc": 0.940061871616396,
+      "best": 25,
+      "epochs": 30,
+      "run_id": "8b8a5125092c47c3b8e88ca2f8eb08b6"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9052077818036083,
+      "test": 0.8983784822537949,
+      "acc": 0.9176334106728539,
+      "best": 15,
+      "epochs": 22,
+      "run_id": "7afe4439d2274791b131dce267f544e9"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9037366012591166,
+      "test": 0.8973989600275686,
+      "acc": 0.9106728538283063,
+      "best": 9,
+      "epochs": 16,
+      "run_id": "1d80efd933eb4a819cf2daf4f49e4ff8"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "logit_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9180263431523268,
+      "test": 0.9064972834239757,
+      "acc": 0.9245939675174014,
+      "best": 27,
+      "epochs": 30,
+      "run_id": "58d12a6fbafd463999ace37fd24c78e3"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 123,
+      "val": 0.9110089273951387,
+      "test": 0.9157992564484273,
+      "acc": 0.9288476411446249,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "0fb76eefa8f7406a80539597e59e21b0"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 2026,
+      "val": 0.9103045502078452,
+      "test": 0.9000438394669651,
+      "acc": 0.919953596287703,
+      "best": 20,
+      "epochs": 27,
+      "run_id": "87bce993ae504be8bda2c12cc9e71fba"
+    },
+    {
+      "student": "shufflenet_v2_x0_5",
+      "kind": "relation_based",
+      "teachers": [
+        "resnet50"
+      ],
+      "seed": 42,
+      "val": 0.9125108370159607,
+      "test": 0.91099084703011,
+      "acc": 0.9253673627223511,
+      "best": 18,
+      "epochs": 25,
+      "run_id": "61ef0ba18a4a4f63bba7e422776e31a4"
+    }
+  ]
+}
